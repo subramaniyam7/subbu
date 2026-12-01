@@ -176,12 +176,13 @@ if (footerName) {
 
 console.log('%c👋 Hey there! Built with care by Subramaniyam M.', 'color:#f97316; font-weight:700; font-size:14px;');
 
-// ===== PROJECTS CAROUSEL =====
+// ===== PROJECTS CAROUSEL & TABS =====
 (function () {
   const carousel  = document.getElementById('projCarousel');
   const prevBtn   = document.getElementById('pcarPrev');
   const nextBtn   = document.getElementById('pcarNext');
   const dots      = document.querySelectorAll('.pcar-dot');
+  const tabs      = document.querySelectorAll('.proj-tab');
   if (!carousel || !prevBtn) return;
 
   let current = 0;
@@ -191,12 +192,16 @@ console.log('%c👋 Hey there! Built with care by Subramaniyam M.', 'color:#f973
     current = (idx + total) % total;
     carousel.style.transform = `translateX(-${current * 100}%)`;
     dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    tabs.forEach((t, i) => t.classList.toggle('active', i === current));
   }
 
   prevBtn.addEventListener('click', () => goTo(current - 1));
   nextBtn.addEventListener('click', () => goTo(current + 1));
   dots.forEach(dot => {
     dot.addEventListener('click', () => goTo(parseInt(dot.dataset.slide)));
+  });
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => goTo(parseInt(tab.dataset.index)));
   });
 
   // Keyboard arrows
@@ -205,12 +210,20 @@ console.log('%c👋 Hey there! Built with care by Subramaniyam M.', 'color:#f973
     if (e.key === 'ArrowRight') goTo(current + 1);
   });
 
-  // Touch/swipe support
+  // Touch/swipe support — protect vertical page scroll, require intentional horizontal swipe
   let startX = 0;
-  carousel.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+  let startY = 0;
+  carousel.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
   carousel.addEventListener('touchend', (e) => {
-    const diff = startX - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) goTo(diff > 0 ? current + 1 : current - 1);
+    const diffX = startX - e.changedTouches[0].clientX;
+    const diffY = startY - e.changedTouches[0].clientY;
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 60) {
+      goTo(diffX > 0 ? current + 1 : current - 1);
+    }
   });
 })();
 
