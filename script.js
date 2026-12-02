@@ -445,3 +445,58 @@ console.log('%c👋 Hey there! Built with care by Subramaniyam M.', 'color:#f973
     }, 50);
   }, { passive: true });
 })();
+
+// ===== HERO TITLE TYPEWRITER (PRODUCT -> UI/UX -> CREATIVE every 5s) =====
+(function () {
+  const roleEl = document.getElementById('heroRoleText');
+  const cursorEl = document.getElementById('heroRoleCursor');
+  if (!roleEl) return;
+
+  const roles = ['PRODUCT', 'UI/UX', 'CREATIVE'];
+  const HOLD_MS = 5000;
+  const ERASE_SPEED = 55;
+  const TYPE_SPEED = 85;
+  const PAUSE_BETWEEN = 180;
+
+  let roleIndex = 0;
+
+  function setTypingState(isTyping) {
+    if (cursorEl) {
+      cursorEl.classList.toggle('is-typing', isTyping);
+    }
+  }
+
+  function eraseText(onDone) {
+    setTypingState(true);
+    const current = roleEl.textContent;
+    if (current.length > 0) {
+      roleEl.textContent = current.slice(0, -1);
+      setTimeout(() => eraseText(onDone), ERASE_SPEED);
+    } else {
+      setTimeout(onDone, PAUSE_BETWEEN);
+    }
+  }
+
+  function typeText(target, charIndex, onDone) {
+    setTypingState(true);
+    if (charIndex <= target.length) {
+      roleEl.textContent = target.slice(0, charIndex);
+      setTimeout(() => typeText(target, charIndex + 1, onDone), TYPE_SPEED);
+    } else {
+      setTypingState(false);
+      onDone();
+    }
+  }
+
+  function cycleNextRole() {
+    roleIndex = (roleIndex + 1) % roles.length;
+    const nextWord = roles[roleIndex];
+    eraseText(() => {
+      typeText(nextWord, 1, () => {
+        setTimeout(cycleNextRole, HOLD_MS);
+      });
+    });
+  }
+
+  setTimeout(cycleNextRole, HOLD_MS);
+})();
